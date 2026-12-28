@@ -4,6 +4,7 @@ import { CATEGORY_PRESETS, getCategoryById } from '../data/catalog';
 import { BankCard, CategoryRule, OptimizerOffer } from '../types';
 import { recognizeCashbackFromImage } from '../utils/ocrParser';
 import { DEFAULT_MONTHLY_SPEND_BY_CAT, optimizeMonthPicks } from '../utils/optimizer';
+import { BankLogo } from './BankLogo';
 
 interface OptimizerTabProps {
   cards: BankCard[];
@@ -158,7 +159,7 @@ export const OptimizerTab: React.FC<OptimizerTabProps> = ({ cards, onApplyPlan }
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Sparkles size={18} color="#fcd34d" />
+              <Sparkles size={18} color="var(--badge-amber-text)" />
               <h2 style={{ margin: 0, fontSize: 18 }}>Помощник выбора 1-го числа</h2>
             </div>
             <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
@@ -235,15 +236,7 @@ export const OptimizerTab: React.FC<OptimizerTabProps> = ({ cards, onApplyPlan }
             <div key={card.id} className="card-panel">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span
-                    style={{
-                      width: 14,
-                      height: 14,
-                      borderRadius: '50%',
-                      background: card.color,
-                      display: 'inline-block',
-                    }}
-                  />
+                  <BankLogo bankId={card.bankId} bankName={card.bankName} color={card.color} size={32} />
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 15 }}>
                       {card.bankName} · {card.cardName}
@@ -291,7 +284,7 @@ export const OptimizerTab: React.FC<OptimizerTabProps> = ({ cards, onApplyPlan }
                     className="btn btn-sm"
                     onClick={() => fileInputRefs.current[card.id]?.click()}
                   >
-                    <Camera size={14} color="#10b981" /> Загрузить скрин
+                    <Camera size={14} color="var(--accent-text)" /> Загрузить скрин
                   </button>
                   {offers.length > 0 && (
                     <button
@@ -309,7 +302,7 @@ export const OptimizerTab: React.FC<OptimizerTabProps> = ({ cards, onApplyPlan }
               </div>
 
               {ocrStatus?.cardId === card.id && (
-                <div style={{ marginTop: 10, fontSize: 12, color: '#6ee7b7' }}>
+                <div style={{ marginTop: 10, fontSize: 12, color: 'var(--badge-emerald-text)' }}>
                   {ocrStatus.msg} ({Math.round(ocrStatus.pct * 100)}%)
                 </div>
               )}
@@ -399,7 +392,7 @@ export const OptimizerTab: React.FC<OptimizerTabProps> = ({ cards, onApplyPlan }
                             background: 'none',
                             border: 'none',
                             cursor: 'pointer',
-                            color: '#fda4af',
+                            color: 'var(--badge-rose-text)',
                             padding: 2,
                           }}
                         >
@@ -419,14 +412,14 @@ export const OptimizerTab: React.FC<OptimizerTabProps> = ({ cards, onApplyPlan }
       {autoResult && (
         <div
           className="card-panel"
-          style={{ borderColor: 'rgba(16, 185, 129, 0.5)', background: 'linear-gradient(145deg, #132234 0%, #0f172a 100%)' }}
+          style={{ borderColor: 'rgba(16, 185, 129, 0.5)', background: 'var(--hero-bg)' }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
             <div>
               <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                 Прогноз выгоды при оптимальном выборе
               </div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: '#34d399' }}>
+              <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--accent-text)' }}>
                 ~{autoResult.totalEstimatedCashbackRub.toLocaleString('ru-RU')} ₽ / месяц
               </div>
             </div>

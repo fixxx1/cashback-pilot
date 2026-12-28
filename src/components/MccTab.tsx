@@ -72,7 +72,7 @@ export const MccTab: React.FC<MccTabProps> = ({
       {/* Custom user merchants */}
       <div className="card-panel">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-          <Store size={17} color="#10b981" />
+          <Store size={17} color="var(--accent-text)" />
           <h3 style={{ margin: 0, fontSize: 16 }}>Мои сохранённые магазины ({customMerchants.length})</h3>
         </div>
 
@@ -137,7 +137,7 @@ export const MccTab: React.FC<MccTabProps> = ({
                   <button
                     type="button"
                     onClick={() => onDeleteCustomMerchant(cm.id)}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#fda4af' }}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--badge-rose-text)' }}
                   >
                     <Trash2 size={13} />
                   </button>
@@ -176,7 +176,7 @@ export const MccTab: React.FC<MccTabProps> = ({
                   {cat?.icon} {cat?.name}
                 </div>
                 {m.tip && (
-                  <div style={{ fontSize: 11, color: '#fcd34d', marginTop: 4 }}>{m.tip}</div>
+                  <div style={{ fontSize: 11, color: 'var(--badge-amber-text)', marginTop: 4 }}>{m.tip}</div>
                 )}
               </div>
             );

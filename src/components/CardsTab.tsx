@@ -4,6 +4,7 @@ import { getCategoryById } from '../data/catalog';
 import { BankCard, CategoryRule, PurchaseRecord } from '../types';
 import { getCardEarnedInMonth, isRuleExpired } from '../utils/matcher';
 import { getTodayDateISO } from '../utils/storage';
+import { BankLogo } from './BankLogo';
 import { formatPaymentBadge } from './CheckTab';
 
 interface CardsTabProps {
@@ -51,11 +52,11 @@ export const CardsTab: React.FC<CardsTabProps> = ({
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" className="btn" onClick={onOpenOptimizer}>
-            <Sparkles size={16} color="#fcd34d" />
+            <Sparkles size={16} color="var(--badge-amber-text)" />
             Подбор 1-го числа
           </button>
           <button type="button" className="btn" onClick={() => onOpenScreenshotImport()}>
-            <Camera size={16} color="#10b981" />
+            <Camera size={16} color="var(--accent-text)" />
             Со скриншота
           </button>
           <button type="button" className="btn btn-primary" onClick={onAddCard}>
@@ -95,23 +96,7 @@ export const CardsTab: React.FC<CardsTabProps> = ({
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div
-                      style={{
-                        width: 46,
-                        height: 32,
-                        borderRadius: 8,
-                        background: card.color,
-                        color: card.textColor,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontWeight: 800,
-                        fontSize: 11,
-                        border: '1px solid rgba(255,255,255,0.15)',
-                      }}
-                    >
-                      {card.bankName.slice(0, 5)}
-                    </div>
+                    <BankLogo bankId={card.bankId} bankName={card.bankName} color={card.color} size={42} />
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <span style={{ fontWeight: 700, fontSize: 16 }}>
@@ -141,7 +126,7 @@ export const CardsTab: React.FC<CardsTabProps> = ({
                       title={card.isActive ? 'Временно отключить карту' : 'Включить карту'}
                       onClick={() => onToggleCardActive(card.id)}
                     >
-                      <Power size={14} color={card.isActive ? '#10b981' : '#94a3b8'} />
+                      <Power size={14} color={card.isActive ? 'var(--accent-text)' : 'var(--text-muted)'} />
                     </button>
                     <button
                       type="button"
@@ -169,7 +154,7 @@ export const CardsTab: React.FC<CardsTabProps> = ({
                         title="Удалить карту"
                         onClick={() => setConfirmDeleteId(card.id)}
                       >
-                        <Trash2 size={14} color="#fda4af" />
+                        <Trash2 size={14} color="var(--badge-rose-text)" />
                       </button>
                     )}
                   </div>
@@ -261,7 +246,7 @@ export const CardsTab: React.FC<CardsTabProps> = ({
                             <span style={{ fontWeight: 600 }}>{rule.categoryName}</span>
                             <span className="badge badge-emerald">{rule.ratePercent}%</span>
                             {payBadge && (
-                              <span style={{ fontSize: 11, color: '#fcd34d' }}>
+                              <span style={{ fontSize: 11, color: 'var(--badge-amber-text)' }}>
                                 ({payBadge.label})
                               </span>
                             )}
@@ -269,7 +254,7 @@ export const CardsTab: React.FC<CardsTabProps> = ({
                               <span
                                 style={{
                                   fontSize: 11,
-                                  color: expired ? '#fda4af' : '#93c5fd',
+                                  color: expired ? 'var(--badge-rose-text)' : 'var(--badge-blue-text)',
                                 }}
                               >
                                 {expired
@@ -278,7 +263,7 @@ export const CardsTab: React.FC<CardsTabProps> = ({
                               </span>
                             )}
                             {rule.isPermanent && (
-                              <span title="Постоянная категория" style={{ fontSize: 11, color: '#93c5fd' }}>
+                              <span title="Постоянная категория" style={{ fontSize: 11, color: 'var(--badge-blue-text)' }}>
                                 ∞
                               </span>
                             )}
@@ -303,7 +288,7 @@ export const CardsTab: React.FC<CardsTabProps> = ({
                                 background: 'none',
                                 border: 'none',
                                 cursor: 'pointer',
-                                color: '#fda4af',
+                                color: 'var(--badge-rose-text)',
                                 padding: 2,
                               }}
                               title="Удалить"

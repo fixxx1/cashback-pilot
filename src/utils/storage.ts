@@ -40,144 +40,17 @@ export function getNextMonthReminderStatus(activeMonthKey: string, now: Date = n
   };
 }
 
-export function createDemoState(): AppState {
-  const monthKey = getCurrentMonthKey();
+export function createEmptyState(theme?: AppState['settings']['theme']): AppState {
   return {
     version: 2,
-    cards: [
-      {
-        id: 'card-tbank-demo',
-        bankId: 'tbank',
-        bankName: 'Т-Банк',
-        cardName: 'Black',
-        color: '#FFDD2D',
-        accentColor: '#333333',
-        textColor: '#111827',
-        monthlyLimitRub: 3000,
-        baseRatePercent: 1,
-        isActive: true,
-        resetDay: 1,
-        manualEarnedRub: 0,
-        pointValue: 1,
-        roundingMode: 'floor_100',
-        pickLimit: 4,
-        notes: 'Пример карты — округляет покупки кратно 100 ₽',
-      },
-      {
-        id: 'card-alfa-demo',
-        bankId: 'alfa',
-        bankName: 'Альфа-Банк',
-        cardName: 'Альфа-Карта',
-        color: '#EF3124',
-        accentColor: '#991B1B',
-        textColor: '#FFFFFF',
-        monthlyLimitRub: 5000,
-        baseRatePercent: 1,
-        isActive: true,
-        resetDay: 1,
-        manualEarnedRub: 0,
-        pointValue: 1,
-        roundingMode: 'floor_rub',
-        pickLimit: 4,
-        notes: 'Пример карты — можно удалить или изменить',
-      },
-      {
-        id: 'card-sber-demo',
-        bankId: 'sber',
-        bankName: 'Сбербанк',
-        cardName: 'СберКарта',
-        color: '#21A038',
-        accentColor: '#0E6B21',
-        textColor: '#FFFFFF',
-        monthlyLimitRub: 5000,
-        baseRatePercent: 0.5,
-        isActive: true,
-        resetDay: 1,
-        manualEarnedRub: 0,
-        pointValue: 0.9,
-        roundingMode: 'floor_rub',
-        pickLimit: 4,
-      },
-    ],
-    rules: [
-      {
-        id: 'rule-1',
-        cardId: 'card-tbank-demo',
-        categoryId: 'supermarkets',
-        categoryName: 'Супермаркеты',
-        ratePercent: 5,
-        categoryLimitRub: null,
-        mccCodes: ['5411', '5422', '5441', '5451', '5499'],
-        keywords: ['продукты', 'пятёрочка', 'магнит', 'перекрёсток', 'вкусвилл'],
-        isPermanent: false,
-        paymentMethod: 'card_nfc',
-      },
-      {
-        id: 'rule-2',
-        cardId: 'card-tbank-demo',
-        categoryId: 'taxi',
-        categoryName: 'Такси',
-        ratePercent: 7,
-        categoryLimitRub: null,
-        mccCodes: ['4121'],
-        keywords: ['яндекс такси', 'uber'],
-        isPermanent: false,
-        paymentMethod: 'any',
-      },
-      {
-        id: 'rule-3',
-        cardId: 'card-alfa-demo',
-        categoryId: 'cafes',
-        categoryName: 'Кафе и рестораны',
-        ratePercent: 5,
-        categoryLimitRub: null,
-        mccCodes: ['5812', '5813'],
-        keywords: ['рестораны', 'кафе', 'кофе'],
-        isPermanent: false,
-        paymentMethod: 'card_nfc',
-      },
-      {
-        id: 'rule-4',
-        cardId: 'card-alfa-demo',
-        categoryId: 'pharmacy',
-        categoryName: 'Аптеки',
-        ratePercent: 7,
-        categoryLimitRub: null,
-        mccCodes: ['5912', '5122'],
-        keywords: ['лекарства', 'аптека'],
-        isPermanent: false,
-        paymentMethod: 'card_nfc',
-      },
-      {
-        id: 'rule-5',
-        cardId: 'card-sber-demo',
-        categoryId: 'fuel',
-        categoryName: 'АЗС и топливо',
-        ratePercent: 5,
-        categoryLimitRub: null,
-        mccCodes: ['5541', '5542', '5983'],
-        keywords: ['бензин', 'заправка', 'азс'],
-        isPermanent: false,
-        paymentMethod: 'any',
-      },
-      {
-        id: 'rule-6',
-        cardId: 'card-sber-demo',
-        categoryId: 'fastfood',
-        categoryName: 'Фастфуд',
-        ratePercent: 5,
-        categoryLimitRub: null,
-        mccCodes: ['5814'],
-        keywords: ['вкусно и точка', 'бургер', 'додо'],
-        isPermanent: false,
-        paymentMethod: 'any',
-      },
-    ],
+    cards: [],
+    rules: [],
     purchases: [],
     customMerchants: [],
     settings: {
-      activeMonthKey: monthKey,
+      activeMonthKey: getCurrentMonthKey(),
       reminderEnabled: false,
+      theme: theme ?? 'dark',
     },
   };
 }
@@ -203,8 +76,11 @@ export function normalizeLoadedState(parsed: Partial<AppState>): AppState {
     purchases: Array.isArray(parsed.purchases) ? parsed.purchases : [],
     customMerchants: Array.isArray(parsed.customMerchants) ? parsed.customMerchants : [],
     settings: parsed.settings?.activeMonthKey
-      ? parsed.settings
-      : { activeMonthKey: getCurrentMonthKey(), reminderEnabled: false },
+      ? {
+          ...parsed.settings,
+          theme: parsed.settings.theme ?? 'dark',
+        }
+      : { activeMonthKey: getCurrentMonthKey(), reminderEnabled: false, theme: 'dark' },
   };
 }
 
@@ -212,15 +88,15 @@ export function loadState(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return createDemoState();
+      return createEmptyState();
     }
     const parsed = JSON.parse(raw) as Partial<AppState>;
     if (!parsed || !Array.isArray(parsed.cards) || !Array.isArray(parsed.rules)) {
-      return createDemoState();
+      return createEmptyState();
     }
     return normalizeLoadedState(parsed);
   } catch {
-    return createDemoState();
+    return createEmptyState();
   }
 }
 

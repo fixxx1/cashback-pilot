@@ -1,9 +1,16 @@
-:root {
+:root,
+[data-theme='dark'] {
   color-scheme: dark;
   --bg-primary: #090e1a;
   --bg-secondary: #111827;
   --bg-card: #161f33;
   --bg-elevated: #1e293b;
+  --hero-bg: linear-gradient(145deg, #161f33 0%, #0f172a 100%);
+  --select-bg: #111827;
+  --nav-bg: rgba(15, 23, 42, 0.94);
+  --backdrop: blur(12px);
+  --card-blur: none;
+  --card-shadow: none;
   --border: rgba(148, 163, 184, 0.16);
   --border-strong: rgba(148, 163, 184, 0.3);
   --text-primary: #f8fafc;
@@ -11,12 +18,87 @@
   --text-muted: #64748b;
   --emerald: #10b981;
   --emerald-soft: rgba(16, 185, 129, 0.14);
+  --accent-text: #34d399;
+  --badge-emerald-text: #6ee7b7;
   --amber: #f59e0b;
   --amber-soft: rgba(245, 158, 11, 0.14);
+  --badge-amber-text: #fcd34d;
   --rose: #f43f5e;
   --rose-soft: rgba(244, 63, 94, 0.14);
+  --badge-rose-text: #fda4af;
   --blue: #3b82f6;
   --blue-soft: rgba(59, 130, 246, 0.14);
+  --badge-blue-text: #93c5fd;
+  --btn-primary-text: #052e16;
+  --btn-hover: #273549;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-primary: #eef2f7;
+  --bg-secondary: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-elevated: #e2e8f0;
+  --hero-bg: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+  --select-bg: #ffffff;
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --backdrop: blur(12px);
+  --card-blur: none;
+  --card-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  --border: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.22);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --emerald: #059669;
+  --emerald-soft: rgba(5, 150, 105, 0.12);
+  --accent-text: #059669;
+  --badge-emerald-text: #047857;
+  --amber: #d97706;
+  --amber-soft: rgba(217, 119, 6, 0.12);
+  --badge-amber-text: #b45309;
+  --rose: #e11d48;
+  --rose-soft: rgba(225, 29, 72, 0.12);
+  --badge-rose-text: #be123c;
+  --blue: #2563eb;
+  --blue-soft: rgba(37, 99, 235, 0.12);
+  --badge-blue-text: #1d4ed8;
+  --btn-primary-text: #ffffff;
+  --btn-hover: #cbd5e1;
+}
+
+[data-theme='liquid-glass'] {
+  color-scheme: dark;
+  --bg-primary: #07111f;
+  --bg-secondary: rgba(255, 255, 255, 0.07);
+  --bg-card: linear-gradient(150deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.045) 100%);
+  --bg-elevated: rgba(255, 255, 255, 0.11);
+  --hero-bg: linear-gradient(145deg, rgba(16, 185, 129, 0.16) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(56, 189, 248, 0.12) 100%);
+  --select-bg: #0f1c2e;
+  --nav-bg: rgba(12, 23, 39, 0.62);
+  --backdrop: blur(26px) saturate(190%);
+  --card-blur: blur(24px) saturate(185%);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 12px 36px rgba(0, 0, 0, 0.36);
+  --border: rgba(255, 255, 255, 0.22);
+  --border-strong: rgba(255, 255, 255, 0.38);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --emerald: #10b981;
+  --emerald-soft: rgba(16, 185, 129, 0.22);
+  --accent-text: #34d399;
+  --badge-emerald-text: #a7f3d0;
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.22);
+  --badge-amber-text: #fde68a;
+  --rose: #f43f5e;
+  --rose-soft: rgba(244, 63, 94, 0.22);
+  --badge-rose-text: #fecdd3;
+  --blue: #38bdf8;
+  --blue-soft: rgba(56, 189, 248, 0.2);
+  --badge-blue-text: #bae6fd;
+  --btn-primary-text: #042f2e;
+  --btn-hover: rgba(255, 255, 255, 0.18);
 }
 
 * {
@@ -33,6 +115,17 @@ body {
   font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.45;
   min-height: 100%;
+  transition: background 0.25s ease, color 0.2s ease;
+}
+
+[data-theme='liquid-glass'] body {
+  background-color: #06101e;
+  background-image:
+    radial-gradient(at 12% 10%, rgba(16, 185, 129, 0.34) 0px, transparent 52%),
+    radial-gradient(at 88% 16%, rgba(56, 189, 248, 0.3) 0px, transparent 48%),
+    radial-gradient(at 72% 84%, rgba(139, 92, 246, 0.26) 0px, transparent 52%),
+    radial-gradient(at 18% 88%, rgba(6, 95, 70, 0.28) 0px, transparent 50%);
+  background-attachment: fixed;
 }
 
 button,
@@ -41,6 +134,11 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+option {
+  background: var(--select-bg);
+  color: var(--text-primary);
 }
 
 .app-shell {
@@ -58,8 +156,11 @@ textarea {
 .card-panel {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 20px;
   padding: 16px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
 }
 
 .btn {
@@ -67,7 +168,7 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 12px;
+  border-radius: 13px;
   border: 1px solid var(--border);
   background: var(--bg-elevated);
   color: var(--text-primary);
@@ -78,8 +179,14 @@ textarea {
   transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
+[data-theme='liquid-glass'] .btn {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
 .btn:hover:not(:disabled) {
-  background: #273549;
+  background: var(--btn-hover);
   border-color: var(--border-strong);
 }
 
@@ -95,7 +202,12 @@ textarea {
 .btn-primary {
   background: var(--emerald);
   border-color: transparent;
-  color: #052e16;
+  color: var(--btn-primary-text);
+}
+
+[data-theme='liquid-glass'] .btn-primary {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 20px rgba(16, 185, 129, 0.35);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -105,7 +217,7 @@ textarea {
 .btn-danger {
   background: var(--rose-soft);
   border-color: rgba(244, 63, 94, 0.35);
-  color: #fda4af;
+  color: var(--badge-rose-text);
 }
 
 .btn-danger:hover:not(:disabled) {
@@ -126,7 +238,7 @@ textarea {
   padding: 11px 14px;
   color: var(--text-primary);
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .input:focus {
@@ -155,7 +267,7 @@ textarea {
 .chip.active {
   background: var(--emerald-soft);
   border-color: var(--emerald);
-  color: #6ee7b7;
+  color: var(--badge-emerald-text);
 }
 
 .badge {
@@ -170,29 +282,30 @@ textarea {
 
 .badge-emerald {
   background: var(--emerald-soft);
-  color: #6ee7b7;
+  color: var(--badge-emerald-text);
 }
 
 .badge-amber {
   background: var(--amber-soft);
-  color: #fcd34d;
+  color: var(--badge-amber-text);
 }
 
 .badge-rose {
   background: var(--rose-soft);
-  color: #fda4af;
+  color: var(--badge-rose-text);
 }
 
 .badge-blue {
   background: var(--blue-soft);
-  color: #93c5fd;
+  color: var(--badge-blue-text);
 }
 
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(2, 6, 23, 0.78);
-  backdrop-filter: blur(4px);
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -207,16 +320,23 @@ textarea {
   overflow-y: auto;
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
-  border-radius: 20px;
+  border-radius: 22px;
   padding: 20px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
+}
+
+[data-theme='liquid-glass'] .modal-body {
+  background: linear-gradient(155deg, rgba(22, 36, 56, 0.84) 0%, rgba(12, 21, 36, 0.88) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 24px 64px rgba(0, 0, 0, 0.6);
 }
 
 .progress-track {
   width: 100%;
   height: 8px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.14);
+  background: rgba(148, 163, 184, 0.18);
   overflow: hidden;
 }
 
@@ -243,8 +363,9 @@ textarea {
   bottom: 0;
   left: 0;
   right: 0;
-  background: rgba(15, 23, 42, 0.94);
-  backdrop-filter: blur(12px);
+  background: var(--nav-bg);
+  backdrop-filter: var(--backdrop);
+  -webkit-backdrop-filter: var(--backdrop);
   border-top: 1px solid var(--border);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -265,10 +386,12 @@ textarea {
 @media (min-width: 768px) {
   .desktop-nav {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     background: var(--bg-card);
-    padding: 6px;
-    border-radius: 14px;
+    padding: 5px;
+    border-radius: 16px;
     border: 1px solid var(--border);
+    backdrop-filter: var(--card-blur);
+    -webkit-backdrop-filter: var(--card-blur);
   }
 }

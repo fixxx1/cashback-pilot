@@ -5,24 +5,26 @@ import {
   Cloud,
   CreditCard,
   Download,
+  Palette,
   PieChart,
   Search,
   Sparkles,
   Wand2,
+  X,
 } from 'lucide-react';
 import { CardModal } from './components/CardModal';
 import { CardsTab } from './components/CardsTab';
 import { CategoryModal } from './components/CategoryModal';
 import { CheckTab } from './components/CheckTab';
-import { LimitsTab } from './components/LimitsTab';
+import { LimitsTab, THEME_OPTIONS } from './components/LimitsTab';
 import { MccTab } from './components/MccTab';
 import { OptimizerTab } from './components/OptimizerTab';
 import { ScreenshotImportModal } from './components/ScreenshotImportModal';
 import { SyncModal } from './components/SyncModal';
-import { AppState, BankCard, CardRecommendation, CategoryRule } from './types';
+import { AppState, BankCard, CardRecommendation, CategoryRule, ThemeMode } from './types';
 import { calculateCashbackAmount } from './utils/matcher';
 import {
-  createDemoState,
+  createEmptyState,
   formatMonthLabel,
   getCurrentMonthKey,
   getNextMonthReminderStatus,
@@ -53,6 +55,7 @@ export function App() {
   const [ocrDefaultCardId, setOcrDefaultCardId] = useState<string | undefined>(undefined);
 
   const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const [themeModalOpen, setThemeModalOpen] = useState(false);
   const [pendingQrImport, setPendingQrImport] = useState<AppState | null>(() => {
     try {
       const param = new URLSearchParams(window.location.search).get('sync');
@@ -65,6 +68,38 @@ export function App() {
   useEffect(() => {
     saveState(state);
   }, [state]);
+
+  // Apply chosen theme (dark, light, system, liquid-glass) to <html>
+  const selectedTheme: ThemeMode = state.settings.theme ?? 'dark';
+  useEffect(() => {
+    const applyResolvedTheme = () => {
+      let resolved: 'dark' | 'light' | 'liquid-glass' = 'dark';
+      if (selectedTheme === 'system') {
+        const prefersDark =
+          typeof window !== 'undefined' &&
+          window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        resolved = prefersDark ? 'dark' : 'light';
+      } else {
+        resolved = selectedTheme;
+      }
+      document.documentElement.dataset.theme = resolved;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute(
+          'content',
+          resolved === 'light' ? '#eef2f7' : resolved === 'liquid-glass' ? '#07111f' : '#0f172a'
+        );
+      }
+    };
+
+    applyResolvedTheme();
+    if (selectedTheme === 'system' && window.matchMedia) {
+      const mql = window.matchMedia('(prefers-color-scheme: dark)');
+      mql.addEventListener('change', applyResolvedTheme);
+      return () => mql.removeEventListener('change', applyResolvedTheme);
+    }
+  }, [selectedTheme]);
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -87,6 +122,7 @@ export function App() {
 
   const reminderStatus = getNextMonthReminderStatus(state.settings.activeMonthKey);
   const showTopReminder =
+    state.cards.length > 0 &&
     (reminderStatus.needsNewMonthUpdate || reminderStatus.isEndOfMonthSoon) &&
     state.settings.lastReminderDismissedMonth !== reminderStatus.currentMonthKey;
 
@@ -296,9 +332,10 @@ export function App() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#052e16',
+              color: '#ffffff',
               fontWeight: 900,
               fontSize: 18,
+              boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)',
             }}
           >
             %
@@ -313,14 +350,23 @@ export function App() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => setThemeModalOpen(true)}
+            title="Выбрать тему оформления"
+          >
+            <Palette size={14} color="var(--accent-text)" /> Тема
+          </button>
+
           <button
             type="button"
             className="btn btn-sm"
             onClick={() => setSyncModalOpen(true)}
             title="Синхронизация ПК и телефона"
           >
-            <Cloud size={14} color="#93c5fd" /> Синхр.
+            <Cloud size={14} color="var(--badge-blue-text)" /> Синхр.
           </button>
 
           {installPrompt && (
@@ -347,7 +393,7 @@ export function App() {
                 style={{
                   background: activeTab === item.id ? 'var(--emerald-soft)' : 'transparent',
                   borderColor: activeTab === item.id ? 'var(--emerald)' : 'transparent',
-                  color: activeTab === item.id ? '#6ee7b7' : 'var(--text-secondary)',
+                  color: activeTab === item.id ? 'var(--badge-emerald-text)' : 'var(--text-secondary)',
                 }}
               >
                 {item.icon}
@@ -365,8 +411,8 @@ export function App() {
             marginBottom: 14,
             padding: '12px 14px',
             borderRadius: 14,
-            background: 'rgba(16, 185, 129, 0.14)',
-            border: '1px solid rgba(16, 185, 129, 0.5)',
+            background: 'var(--emerald-soft)',
+            border: '1px solid var(--emerald)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -374,7 +420,7 @@ export function App() {
             flexWrap: 'wrap',
           }}
         >
-          <div style={{ fontSize: 13, color: '#a7f3d0' }}>
+          <div style={{ fontSize: 13, color: 'var(--badge-emerald-text)' }}>
             Получена конфигурация по QR/ссылке: <b>{pendingQrImport.cards.length} карт</b> и{' '}
             <b>{pendingQrImport.rules.length} категорий</b>. Загрузить её на это устройство?
           </div>
@@ -411,8 +457,8 @@ export function App() {
             marginBottom: 14,
             padding: '12px 14px',
             borderRadius: 14,
-            background: 'rgba(245, 158, 11, 0.14)',
-            border: '1px solid rgba(245, 158, 11, 0.4)',
+            background: 'var(--amber-soft)',
+            border: '1px solid var(--amber)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -420,7 +466,7 @@ export function App() {
             flexWrap: 'wrap',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#fde68a' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--badge-amber-text)' }}>
             <AlertCircle size={18} />
             <span>
               {reminderStatus.needsNewMonthUpdate
@@ -466,6 +512,11 @@ export function App() {
             activeMonthKey={state.settings.activeMonthKey}
             onLogPurchase={handleLogPurchase}
             onAddCustomMerchant={handleAddCustomMerchant}
+            onGoToCards={() => {
+              setActiveTab('cards');
+              setEditingCard(null);
+              setCardModalOpen(true);
+            }}
           />
         )}
 
@@ -525,8 +576,14 @@ export function App() {
                 settings: { ...prev.settings, reminderEnabled: enabled },
               }))
             }
+            onChangeTheme={(theme) =>
+              setState((prev) => ({
+                ...prev,
+                settings: { ...prev.settings, theme },
+              }))
+            }
             onImportJson={(imported) => setState(imported)}
-            onResetDemo={() => setState(createDemoState())}
+            onClearAllData={() => setState((prev) => createEmptyState(prev.settings.theme))}
             onOpenSync={() => setSyncModalOpen(true)}
           />
         )}
@@ -563,7 +620,7 @@ export function App() {
                 gap: 3,
                 padding: '6px 2px',
                 cursor: 'pointer',
-                color: isActive ? '#34d399' : 'var(--text-secondary)',
+                color: isActive ? 'var(--accent-text)' : 'var(--text-secondary)',
                 fontSize: 10,
                 fontWeight: isActive ? 700 : 500,
               }}
@@ -574,6 +631,58 @@ export function App() {
           );
         })}
       </nav>
+
+      {/* Theme Modal */}
+      {themeModalOpen && (
+        <div className="modal-backdrop" onClick={() => setThemeModalOpen(false)}>
+          <div className="modal-body" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Palette size={18} color="var(--accent-text)" />
+                <h2 style={{ margin: 0, fontSize: 18 }}>Тема оформления</h2>
+              </div>
+              <button type="button" className="btn btn-sm" onClick={() => setThemeModalOpen(false)}>
+                <X size={16} />
+              </button>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {THEME_OPTIONS.map((opt) => {
+                const active = selectedTheme === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className="btn"
+                    onClick={() => {
+                      setState((prev) => ({
+                        ...prev,
+                        settings: { ...prev.settings, theme: opt.id },
+                      }));
+                      setThemeModalOpen(false);
+                    }}
+                    style={{
+                      justifyContent: 'flex-start',
+                      textAlign: 'left',
+                      padding: '12px 14px',
+                      background: active ? 'var(--emerald-soft)' : 'var(--bg-secondary)',
+                      borderColor: active ? 'var(--emerald)' : 'var(--border)',
+                      color: active ? 'var(--badge-emerald-text)' : 'var(--text-primary)',
+                    }}
+                  >
+                    {opt.icon}
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: 14 }}>{opt.label}</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 400 }}>
+                        {opt.desc}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modals */}
       {cardModalOpen && (

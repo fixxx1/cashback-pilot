@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { BANK_PRESETS } from '../data/catalog';
 import { BankCard, RoundingMode } from '../types';
+import { BankLogo } from './BankLogo';
 
 interface CardModalProps {
   initialCard?: BankCard | null;
@@ -122,15 +123,7 @@ export const CardModal: React.FC<CardModalProps> = ({ initialCard, onSave, onClo
                       : undefined
                   }
                 >
-                  <span
-                    style={{
-                      width: 10,
-                      height: 10,
-                      borderRadius: '50%',
-                      background: preset.color,
-                      display: 'inline-block',
-                    }}
-                  />
+                  <BankLogo bankId={preset.id} bankName={preset.shortName} color={preset.color} size={18} />
                   {preset.shortName}
                 </button>
               ))}

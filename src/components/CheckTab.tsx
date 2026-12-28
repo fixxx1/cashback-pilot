@@ -21,6 +21,7 @@ import {
   PurchaseRecord,
 } from '../types';
 import { getQuickCheatSheet, rankCardsForPurchase } from '../utils/matcher';
+import { BankLogo } from './BankLogo';
 
 interface CheckTabProps {
   cards: BankCard[];
@@ -30,6 +31,7 @@ interface CheckTabProps {
   activeMonthKey: string;
   onLogPurchase: (rec: CardRecommendation, amountRub: number, merchantLabel: string) => void;
   onAddCustomMerchant: (name: string, categoryId: string, mcc?: string) => void;
+  onGoToCards: () => void;
 }
 
 const QUICK_CATEGORY_IDS = [
@@ -65,6 +67,7 @@ export const CheckTab: React.FC<CheckTabProps> = ({
   activeMonthKey,
   onLogPurchase,
   onAddCustomMerchant,
+  onGoToCards,
 }) => {
   const [query, setQuery] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
@@ -175,10 +178,10 @@ export const CheckTab: React.FC<CheckTabProps> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {/* Hero Search Card */}
-      <div className="card-panel" style={{ background: 'linear-gradient(145deg, #161f33 0%, #0f172a 100%)' }}>
+      <div className="card-panel" style={{ background: 'var(--hero-bg)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Sparkles size={18} color="#10b981" />
+            <Sparkles size={18} color="var(--accent-text)" />
             <span style={{ fontWeight: 700, fontSize: 16 }}>Чем платить прямо сейчас?</span>
           </div>
           {amountRub > 0 && (
@@ -281,7 +284,7 @@ export const CheckTab: React.FC<CheckTabProps> = ({
                 setQuery(m);
               }}
             >
-              <History size={11} color="#93c5fd" />
+              <History size={11} color="var(--badge-blue-text)" />
               {m}
             </button>
           ))}
@@ -325,7 +328,7 @@ export const CheckTab: React.FC<CheckTabProps> = ({
           >
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', fontSize: 13 }}>
               {resolution.matchedMerchants[0] && (
-                <span style={{ fontWeight: 700, color: '#f8fafc' }}>
+                <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
                   {resolution.matchedMerchants[0].name} →
                 </span>
               )}
@@ -347,7 +350,7 @@ export const CheckTab: React.FC<CheckTabProps> = ({
               ) : null}
             </div>
             {resolution.tip && (
-              <div style={{ fontSize: 12, color: '#fcd34d' }}>💡 {resolution.tip}</div>
+              <div style={{ fontSize: 12, color: 'var(--badge-amber-text)' }}>💡 {resolution.tip}</div>
             )}
           </div>
         )}
@@ -418,7 +421,7 @@ export const CheckTab: React.FC<CheckTabProps> = ({
       {isIdleOverview && cheatSheet.length > 0 && (
         <div className="card-panel">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-            <Zap size={16} color="#fcd34d" />
+            <Zap size={16} color="var(--badge-amber-text)" />
             <span style={{ fontWeight: 700, fontSize: 15 }}>Шпаргалка одним взглядом</span>
             <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>нажмите для расчёта</span>
           </div>
@@ -448,28 +451,25 @@ export const CheckTab: React.FC<CheckTabProps> = ({
                   <span style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {item.icon} {item.categoryName}
                   </span>
-                  <span style={{ color: '#34d399', fontWeight: 800, fontSize: 13 }}>
+                  <span style={{ color: 'var(--accent-text)', fontWeight: 800, fontSize: 13 }}>
                     {item.ratePercent}%
                   </span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, fontSize: 11, color: 'var(--text-secondary)' }}>
-                  <span
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      background: item.bestCard.color,
-                      flexShrink: 0,
-                    }}
+                  <BankLogo
+                    bankId={item.bestCard.bankId}
+                    bankName={item.bestCard.bankName}
+                    color={item.bestCard.color}
+                    size={16}
                   />
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {item.bestCard.bankName}
                   </span>
                   {item.paymentMethod === 'card_nfc' && (
-                    <span style={{ color: '#fcd34d' }} title="Только карта/NFC">· не СБП</span>
+                    <span style={{ color: 'var(--badge-amber-text)' }} title="Только карта/NFC">· не СБП</span>
                   )}
                   {item.paymentMethod === 'bank_app' && (
-                    <span style={{ color: '#fcd34d' }} title="В приложении банка">· в прил.</span>
+                    <span style={{ color: 'var(--badge-amber-text)' }} title="В приложении банка">· в прил.</span>
                   )}
                 </div>
               </button>
@@ -490,7 +490,7 @@ export const CheckTab: React.FC<CheckTabProps> = ({
             gap: 8,
             fontSize: 14,
             fontWeight: 600,
-            color: '#6ee7b7',
+            color: 'var(--badge-emerald-text)',
           }}
         >
           <CheckCircle2 size={18} />
@@ -502,10 +502,13 @@ export const CheckTab: React.FC<CheckTabProps> = ({
       {recommendations.length === 0 ? (
         <div className="card-panel" style={{ textAlign: 'center', padding: 32 }}>
           <CreditCard size={34} color="var(--text-muted)" style={{ marginBottom: 10 }} />
-          <div style={{ fontWeight: 600, fontSize: 16 }}>Нет активных карт</div>
-          <div style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4 }}>
-            Перейдите во вкладку «Мои карты» и добавьте свои банковские карты с категориями кэшбэка.
+          <div style={{ fontWeight: 700, fontSize: 16 }}>У вас пока нет добавленных карт</div>
+          <div style={{ color: 'var(--text-secondary)', fontSize: 14, margin: '6px 0 16px' }}>
+            Добавьте свои банковские карты и выберите категории кэшбэка (вручную или со скриншота), чтобы перед покупкой видеть, чем платить выгоднее.
           </div>
+          <button type="button" className="btn btn-primary" onClick={onGoToCards}>
+            Добавить первую карту
+          </button>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -535,24 +538,7 @@ export const CheckTab: React.FC<CheckTabProps> = ({
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
                   <div style={{ display: 'flex', gap: 12, alignItems: 'center', minWidth: 0 }}>
-                    <div
-                      style={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: 12,
-                        background: rec.card.color,
-                        color: rec.card.textColor,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontWeight: 800,
-                        fontSize: 13,
-                        flexShrink: 0,
-                        border: '1px solid rgba(255,255,255,0.12)',
-                      }}
-                    >
-                      {rec.card.bankName.slice(0, 4)}
-                    </div>
+                    <BankLogo bankId={rec.card.bankId} bankName={rec.card.bankName} color={rec.card.color} size={44} />
                     <div style={{ minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                         <span style={{ fontWeight: 700, fontSize: 16 }}>
@@ -583,7 +569,7 @@ export const CheckTab: React.FC<CheckTabProps> = ({
                         {rec.card.pointValue !== 1 && ` · ценность ×${rec.card.pointValue}`}
                       </div>
                       {rec.limitedByCapWinnerNote && (
-                        <div style={{ fontSize: 12, color: '#93c5fd', marginTop: 2 }}>
+                        <div style={{ fontSize: 12, color: 'var(--badge-blue-text)', marginTop: 2 }}>
                           ℹ️ {rec.limitedByCapWinnerNote}
                         </div>
                       )}
@@ -595,18 +581,18 @@ export const CheckTab: React.FC<CheckTabProps> = ({
                       style={{
                         fontSize: 24,
                         fontWeight: 800,
-                        color: rec.isLimitExhausted ? 'var(--text-muted)' : '#34d399',
+                        color: rec.isLimitExhausted ? 'var(--text-muted)' : 'var(--accent-text)',
                         lineHeight: 1.1,
                       }}
                     >
                       {rec.effectiveRatePercent}%
                     </div>
                     {amountRub > 0 && (
-                      <div style={{ fontSize: 13, fontWeight: 600, color: '#e2e8f0', marginTop: 2 }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', marginTop: 2 }}>
                         +{rec.cappedCashbackRub.toLocaleString('ru-RU')}
                         {rec.card.pointValue === 1 ? ' ₽' : ` б. (~${rec.effectiveValueRub} ₽)`}
                         {rec.cappedCashbackRub < rec.estimatedCashbackRub && (
-                          <span style={{ color: '#fda4af', fontSize: 11, display: 'block' }}>
+                          <span style={{ color: 'var(--badge-rose-text)', fontSize: 11, display: 'block' }}>
                             (упрётся в лимит)
                           </span>
                         )}

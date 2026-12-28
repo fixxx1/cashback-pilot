@@ -162,7 +162,7 @@ export const ScreenshotImportModal: React.FC<ScreenshotImportModalProps> = ({
       <div className="modal-body" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Camera size={20} color="#10b981" />
+            <Camera size={20} color="var(--accent-text)" />
             <div>
               <h2 style={{ margin: 0, fontSize: 18 }}>Импорт со скриншота из банка</h2>
               <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
@@ -229,7 +229,7 @@ export const ScreenshotImportModal: React.FC<ScreenshotImportModalProps> = ({
                   if (f) void handleImageFile(f);
                 }}
               />
-              <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginBottom: 6, color: '#6ee7b7' }}>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginBottom: 6, color: 'var(--badge-emerald-text)' }}>
                 <Upload size={20} />
                 <ClipboardPaste size={20} />
               </div>

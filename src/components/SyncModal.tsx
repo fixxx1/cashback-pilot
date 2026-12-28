@@ -173,7 +173,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
             >
               <Copy size={15} /> Скопировать ссылку переноса
             </button>
-            {copyStatus && <div style={{ fontSize: 12, color: '#6ee7b7' }}>{copyStatus}</div>}
+            {copyStatus && <div style={{ fontSize: 12, color: 'var(--badge-emerald-text)' }}>{copyStatus}</div>}
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -234,7 +234,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
               </div>
             )}
 
-            {copyStatus && <div style={{ fontSize: 12, color: '#6ee7b7' }}>{copyStatus}</div>}
+            {copyStatus && <div style={{ fontSize: 12, color: 'var(--badge-emerald-text)' }}>{copyStatus}</div>}
 
             {cloudMsg && (
               <div

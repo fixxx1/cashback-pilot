@@ -2,6 +2,8 @@ export type RoundingMode = 'exact' | 'floor_rub' | 'floor_100';
 
 export type PaymentMethodRule = 'any' | 'card_nfc' | 'bank_app' | 'qr_sbp';
 
+export type ThemeMode = 'dark' | 'light' | 'system' | 'liquid-glass';
+
 export interface BankPreset {
   id: string;
   name: string;
@@ -96,6 +98,7 @@ export interface AppSettings {
   lastReminderDismissedMonth?: string;
   syncCode?: string;
   lastCloudSyncAt?: string;
+  theme?: ThemeMode;
 }
 
 export interface AppState {
