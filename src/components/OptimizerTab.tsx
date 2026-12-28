@@ -90,8 +90,9 @@ export const OptimizerTab: React.FC<OptimizerTabProps> = ({ cards, onApplyPlan }
         categoryName: c.categoryName,
         ratePercent: c.ratePercent,
         paymentMethod: c.paymentMethod,
-        mccCodes: c.mccCodes,
-        keywords: c.matchedPreset ? c.matchedPreset.aliases.slice(0, 4) : [],
+        mccCodes: c.isPartner ? [] : c.mccCodes,
+        keywords: c.keywords.length > 0 ? c.keywords : c.matchedPreset ? c.matchedPreset.aliases.slice(0, 4) : [],
+        isPartner: c.isPartner,
       }));
       setOffersByCard((prev) => ({
         ...prev,
@@ -144,6 +145,7 @@ export const OptimizerTab: React.FC<OptimizerTabProps> = ({ cards, onApplyPlan }
           mccCodes: o.mccCodes,
           keywords: o.keywords,
           paymentMethod: o.paymentMethod,
+          isPartner: o.isPartner,
           isPermanent: false,
         }));
       }
@@ -202,7 +204,7 @@ export const OptimizerTab: React.FC<OptimizerTabProps> = ({ cards, onApplyPlan }
                       className="input"
                       style={{ padding: '6px 8px', fontSize: 13 }}
                       type="number"
-                      step="1000"
+                      step="any"
                       min="0"
                       value={spendWeights[catId] ?? 3000}
                       onChange={(e) => {
@@ -326,8 +328,8 @@ export const OptimizerTab: React.FC<OptimizerTabProps> = ({ cards, onApplyPlan }
                 <input
                   className="input"
                   type="number"
-                  step="0.5"
-                  min="0.5"
+                  step="any"
+                  min="0.1"
                   max="100"
                   style={{ padding: '7px 8px', fontSize: 13 }}
                   value={newOfferRate[card.id] ?? '5'}

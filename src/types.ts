@@ -66,6 +66,7 @@ export interface CategoryRule {
   mccCodes: string[];
   keywords: string[];
   isPermanent?: boolean;
+  isPartner?: boolean;
   paymentMethod?: PaymentMethodRule;
   expiresAt?: string | null;
   note?: string;
@@ -136,6 +137,7 @@ export interface CheatSheetItem {
   ratePercent: number;
   paymentMethod: PaymentMethodRule;
   isExhausted: boolean;
+  isPartner?: boolean;
 }
 
 export interface OptimizerOffer {
@@ -147,4 +149,5 @@ export interface OptimizerOffer {
   paymentMethod: PaymentMethodRule;
   mccCodes: string[];
   keywords: string[];
+  isPartner?: boolean;
 }

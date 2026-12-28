@@ -20,7 +20,7 @@ import {
   PaymentMethodRule,
   PurchaseRecord,
 } from '../types';
-import { getQuickCheatSheet, rankCardsForPurchase } from '../utils/matcher';
+import { getQuickCheatSheet, isPartnerRule, rankCardsForPurchase } from '../utils/matcher';
 import { BankLogo } from './BankLogo';
 
 interface CheckTabProps {
@@ -240,7 +240,7 @@ export const CheckTab: React.FC<CheckTabProps> = ({
               className="input"
               type="number"
               min="0"
-              step="10"
+              step="any"
               placeholder="Сумма"
               style={{ paddingRight: 26 }}
               value={amountText}
@@ -545,6 +545,9 @@ export const CheckTab: React.FC<CheckTabProps> = ({
                           {rec.card.bankName} · {rec.card.cardName}
                         </span>
                         {isTop && <span className="badge badge-emerald">Лучший выбор</span>}
+                        {rec.matchedRule && isPartnerRule(rec.matchedRule) && (
+                          <span className="badge badge-blue">🤝 Партнёр</span>
+                        )}
                         {rec.isLimitExhausted && (
                           <span className="badge badge-rose">
                             <AlertTriangle size={12} /> Лимит исчерпан

@@ -164,7 +164,7 @@ export const CardModal: React.FC<CardModalProps> = ({ initialCard, onSave, onClo
               <input
                 className="input"
                 type="number"
-                step="0.1"
+                step="any"
                 min="0"
                 max="50"
                 value={baseRatePercent}
@@ -222,7 +222,7 @@ export const CardModal: React.FC<CardModalProps> = ({ initialCard, onSave, onClo
               <input
                 className="input"
                 type="number"
-                step="0.05"
+                step="0.01"
                 min="0.1"
                 max="2"
                 value={pointValue}
@@ -251,7 +251,7 @@ export const CardModal: React.FC<CardModalProps> = ({ initialCard, onSave, onClo
                     className="input"
                     type="number"
                     min="0"
-                    step="100"
+                    step="any"
                     value={monthlyLimitRub}
                     onChange={(e) => setMonthlyLimitRub(e.target.value)}
                   />

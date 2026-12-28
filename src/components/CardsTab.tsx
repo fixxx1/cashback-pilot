@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Camera, Edit2, Plus, Power, Sparkles, Trash2 } from 'lucide-react';
 import { getCategoryById } from '../data/catalog';
 import { BankCard, CategoryRule, PurchaseRecord } from '../types';
-import { getCardEarnedInMonth, isRuleExpired } from '../utils/matcher';
+import { getCardEarnedInMonth, isPartnerRule, isRuleExpired } from '../utils/matcher';
 import { getTodayDateISO } from '../utils/storage';
 import { BankLogo } from './BankLogo';
 import { formatPaymentBadge } from './CheckTab';
@@ -225,6 +225,7 @@ export const CardsTab: React.FC<CardsTabProps> = ({
                         const preset = getCategoryById(rule.categoryId);
                         const expired = isRuleExpired(rule, todayISO);
                         const payBadge = formatPaymentBadge(rule.paymentMethod);
+                        const partner = isPartnerRule(rule);
 
                         return (
                           <div
@@ -242,9 +243,12 @@ export const CardsTab: React.FC<CardsTabProps> = ({
                               flexWrap: 'wrap',
                             }}
                           >
-                            <span>{preset?.icon ?? '📌'}</span>
+                            <span>{partner ? '🤝' : preset?.icon ?? '📌'}</span>
                             <span style={{ fontWeight: 600 }}>{rule.categoryName}</span>
                             <span className="badge badge-emerald">{rule.ratePercent}%</span>
+                            {partner && (
+                              <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>партнёр</span>
+                            )}
                             {payBadge && (
                               <span style={{ fontSize: 11, color: 'var(--badge-amber-text)' }}>
                                 ({payBadge.label})

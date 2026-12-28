@@ -1,5 +1,5 @@
-import { CATEGORY_PRESETS } from '../data/catalog';
-import { CategoryPreset, PaymentMethodRule } from '../types';
+import { CATEGORY_PRESETS, MERCHANT_PRESETS } from '../data/catalog';
+import { CategoryPreset, MerchantPreset, PaymentMethodRule } from '../types';
 import { normalizeText } from './matcher';
 
 export interface ParsedCategoryCandidate {
@@ -9,8 +9,10 @@ export interface ParsedCategoryCandidate {
   categoryName: string;
   ratePercent: number;
   mccCodes: string[];
+  keywords: string[];
   matchedPreset: CategoryPreset | null;
   paymentMethod: PaymentMethodRule;
+  isPartner: boolean;
   selected: boolean;
 }
 
@@ -50,6 +52,32 @@ const SUBTEXT_SKIP_PATTERNS = [
   'всего можно получить',
 ];
 
+function matchMerchantPreset(phrase: string): MerchantPreset | null {
+  const norm = normalizeText(phrase);
+  if (!norm || norm.length < 3) return null;
+
+  // Never confuse an exact standard category name (e.g. "Супермаркеты") with a partial merchant alias ("маркет")
+  if (CATEGORY_PRESETS.some((cat) => normalizeText(cat.name) === norm)) {
+    return null;
+  }
+
+  const words = norm.split(' ');
+  for (const m of MERCHANT_PRESETS) {
+    const names = [m.name, ...m.aliases].map(normalizeText);
+    if (
+      names.some(
+        (n) =>
+          n === norm ||
+          (n.length >= 4 && words.includes(n)) ||
+          (n.includes(' ') && norm.includes(n))
+      )
+    ) {
+      return m;
+    }
+  }
+  return null;
+}
+
 function matchCategoryPreset(phrase: string): CategoryPreset | null {
   const norm = normalizeText(phrase);
   if (!norm || norm.length < 2) return null;
@@ -75,17 +103,13 @@ function matchCategoryPreset(phrase: string): CategoryPreset | null {
 
 function cleanCategoryTitle(raw: string): string {
   let s = raw
-    // Remove Yandex arrow+icon artifacts right before percentage (e.g. "7 @ 5%", "/ @ 15%", "л @ 12%")
     .replace(/\s+[7л/|\\]\s*[@©®#]+\s*\d{1,2}(?:[.,]\d{1,2})?\s*%.*$/u, '')
-    // Remove trailing % and any preceding icon char (@, ©, ®)
     .replace(/\s*[@©®#]*\s*\d{1,2}(?:[.,]\d{1,2})?\s*%.*$/u, '')
     .replace(/\d{1,2}(?:[.,]\d{1,2})?\s*%/g, '')
-    // Strip punctuation/icon symbols
     .replace(/[®©™«»„“”•·|—–_@#*+=<>[\]{}()\\/`~№]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
-  // Strip leading icon-blob tokens (numbers, symbols, or single stray non-preposition letters before a word)
   for (let pass = 0; pass < 3; pass++) {
     const next = s
       .replace(/^(?:\d+|[a-zа-яё]?[$€₽\d]+|[ФГЕАДБРЖЗЙЛМНПТХЦЧШЩЭЮЯфгеадбржзйлмнптхцчшщэюя])\s+(?=[А-ЯЁA-Z])/u, '')
@@ -95,7 +119,6 @@ function cleanCategoryTitle(raw: string): string {
     s = next;
   }
 
-  // Strip trailing standalone diagonal arrow artifacts (" /", " л", " 7")
   s = s.replace(/\s+(?:л|\/|\\)$/iu, '').trim();
   return s;
 }
@@ -108,21 +131,47 @@ export function parseBankCashbackText(text: string): ParsedCategoryCandidate[] {
 
   const results: ParsedCategoryCandidate[] = [];
   const seenKeys = new Set<string>();
+  let inPartnersSection = false;
 
   const pushCandidate = (titleRaw: string, rate: number, rawSource: string) => {
     if (rate <= 0 || rate > 100) return;
     const cleaned = cleanCategoryTitle(titleRaw);
     if (!cleaned || cleaned.length < 3) return;
-    // Must contain at least one word of 3+ letters
     if (!/[\p{L}]{3,}/u.test(cleaned)) return;
 
     const norm = normalizeText(cleaned);
     if (!norm || NOISE_WORDS.some((w) => norm === w)) return;
     if (SUBTEXT_SKIP_PATTERNS.some((p) => norm.includes(p))) return;
 
+    const merchantMatch = matchMerchantPreset(cleaned);
     const preset = matchCategoryPreset(cleaned);
-    const categoryId = preset ? preset.id : `custom_${norm.replace(/\s+/g, '_')}`;
-    const categoryName = preset ? preset.name : cleaned;
+
+    // If inside partners section, or matches a concrete brand/store, or didn't match a standard category
+    const isPartner = Boolean(
+      inPartnersSection || merchantMatch || (!preset && cleaned.length >= 3)
+    );
+
+    const slug = norm.replace(/\s+/g, '_');
+    const categoryId = isPartner
+      ? `partner_${slug}`
+      : preset
+      ? preset.id
+      : `custom_${slug}`;
+    const categoryName = isPartner ? cleaned : preset ? preset.name : cleaned;
+
+    const keywords = isPartner
+      ? Array.from(
+          new Set(
+            [
+              cleaned,
+              ...(merchantMatch ? [merchantMatch.name, ...merchantMatch.aliases] : []),
+            ].filter(Boolean)
+          )
+        )
+      : preset
+      ? preset.aliases.slice(0, 4)
+      : [];
+
     const dedupKey = `${categoryId}:${rate}`;
     if (seenKeys.has(dedupKey)) return;
     seenKeys.add(dedupKey);
@@ -133,9 +182,11 @@ export function parseBankCashbackText(text: string): ParsedCategoryCandidate[] {
       categoryId,
       categoryName,
       ratePercent: rate,
-      mccCodes: preset ? preset.mccCodes : [],
-      matchedPreset: preset,
+      mccCodes: isPartner ? (merchantMatch?.mccCodes ?? []) : preset ? preset.mccCodes : [],
+      keywords,
+      matchedPreset: isPartner ? null : preset,
       paymentMethod: 'any',
+      isPartner,
       selected: true,
     });
   };
@@ -144,9 +195,29 @@ export function parseBankCashbackText(text: string): ParsedCategoryCandidate[] {
     const line = lines[i];
     const normLine = normalizeText(line);
 
-    // Skip status bar / timestamps like "22:45" or "21:57"
     if (/^\d{1,2}:\d{2}\b/.test(line) && !/\d+%/.test(line)) {
       continue;
+    }
+
+    // Track partner vs category section headers in bank screenshots
+    if (!/\d+\s*%/.test(line)) {
+      if (
+        normLine.includes('у партнеров') ||
+        normLine.includes('партнеры') ||
+        normLine.includes('в городе') ||
+        normLine.includes('кэшбэк дня')
+      ) {
+        inPartnersSection = true;
+        continue;
+      }
+      if (
+        normLine.includes('при оплате онлайн') ||
+        normLine.includes('выгода в') ||
+        normLine.includes('категории на') ||
+        normLine.includes('свои плюсы')
+      ) {
+        inPartnersSection = false;
+      }
     }
 
     if (results.length > 0 && !/\d+\s*%/.test(line)) {
@@ -160,7 +231,6 @@ export function parseBankCashbackText(text: string): ParsedCategoryCandidate[] {
       }
     }
 
-    // Standard % match, or trailing "*" when OCR mistook % for * (e.g. "Красота 5*")
     const pctMatch =
       line.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*%/) ??
       line.match(/\s(\d{1,2})\s*\*\s*$/);
@@ -256,7 +326,6 @@ export async function preprocessImageForOcr(file: File | Blob): Promise<Blob[]> 
     const sliceHeightSrc = isTall ? Math.round(source.width * 1.65) : source.height;
     const overlapSrc = isTall ? Math.round(source.width * 0.35) : 0;
 
-    // Sample top slice to decide light vs dark theme consistently across all slices
     const probeCanvas = document.createElement('canvas');
     probeCanvas.width = Math.min(400, source.width);
     probeCanvas.height = Math.min(400, source.height);
@@ -303,8 +372,6 @@ export async function preprocessImageForOcr(file: File | Blob): Promise<Blob[]> 
         const g = data[i + 1];
         const b = data[i + 2];
 
-        // In dark mode, colored percentages (blue, green, yellow) have high peak channel value
-        // even when luminance is moderate; using max(R,G,B) keeps colored rates crisp!
         let val: number;
         if (isDarkTheme) {
           const peak = Math.max(r, g, b);

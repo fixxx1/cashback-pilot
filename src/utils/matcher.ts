@@ -26,6 +26,14 @@ export function normalizeText(str: string): string {
     .trim();
 }
 
+export function isPartnerRule(rule: CategoryRule): boolean {
+  return Boolean(
+    rule.isPartner ||
+      rule.categoryId.startsWith('partner_') ||
+      rule.categoryId.startsWith('custom_')
+  );
+}
+
 export function calculateCashbackAmount(
   amountRub: number,
   ratePercent: number,
@@ -183,6 +191,30 @@ export function getRuleEarnedInMonth(
   return Math.round(sum * 100) / 100;
 }
 
+function partnerRuleMatchScore(
+  rule: CategoryRule,
+  normQuery: string,
+  matchedMerchantTerms: string[]
+): number {
+  const ruleTerms = [rule.categoryName, ...rule.keywords]
+    .map(normalizeText)
+    .filter((t) => t.length >= 2);
+  if (ruleTerms.length === 0) return 0;
+
+  const searchTerms = [normQuery, ...matchedMerchantTerms].filter((t) => t.length >= 2);
+  if (searchTerms.length === 0) return 0;
+
+  let best = 0;
+  for (const rt of ruleTerms) {
+    for (const st of searchTerms) {
+      if (rt === st) best = Math.max(best, 3);
+      else if (rt.includes(st) && st.length >= 3) best = Math.max(best, 2);
+      else if (st.includes(rt) && rt.length >= 3) best = Math.max(best, 2);
+    }
+  }
+  return best;
+}
+
 export function rankCardsForPurchase(params: {
   cards: BankCard[];
   rules: CategoryRule[];
@@ -221,6 +253,9 @@ export function rankCardsForPurchase(params: {
     ].filter(Boolean)
   );
   const normQuery = normalizeText(query);
+  const matchedMerchantTerms = resolution.matchedMerchants.flatMap((m) =>
+    [m.name, ...m.aliases].map(normalizeText)
+  );
 
   const recommendations: CardRecommendation[] = cards
     .filter((c) => c.isActive)
@@ -245,43 +280,84 @@ export function rankCardsForPurchase(params: {
         if (topRule && topRule.ratePercent > card.baseRatePercent) {
           bestRule = topRule;
           matchType = 'exact_category';
-          matchReason = `Макс. категория: ${topRule.categoryName}`;
+          matchReason = isPartnerRule(topRule)
+            ? `Макс. партнёр: ${topRule.categoryName}`
+            : `Макс. категория: ${topRule.categoryName}`;
         }
       } else {
-        const exactMatches = cardRules
-          .filter((r) => targetCategoryIds.has(r.categoryId))
-          .sort((a, b) => b.ratePercent - a.ratePercent);
+        interface RuleCandidate {
+          rule: CategoryRule;
+          type: CardRecommendation['matchType'];
+          reason: string;
+          specificity: number;
+        }
+        const candidates: RuleCandidate[] = [];
 
-        if (exactMatches.length > 0) {
-          bestRule = exactMatches[0];
-          matchType = 'exact_category';
-          matchReason = `Категория «${bestRule.categoryName}»`;
-        } else {
-          const mccMatches = cardRules
-            .filter((r) => r.mccCodes.some((code) => targetMccs.has(code)))
-            .sort((a, b) => b.ratePercent - a.ratePercent);
+        for (const r of cardRules) {
+          if (r.categoryId === 'all') continue;
 
-          if (mccMatches.length > 0) {
-            bestRule = mccMatches[0];
-            matchType = 'mcc_match';
-            matchReason = `По MCC (${bestRule.categoryName})`;
+          if (isPartnerRule(r)) {
+            // Partner rules match by explicit selected categoryId OR by store/keyword name
+            if (selectedCategoryId && r.categoryId === selectedCategoryId) {
+              candidates.push({
+                rule: r,
+                type: 'exact_category',
+                reason: `Партнёр «${r.categoryName}»`,
+                specificity: 4,
+              });
+            } else {
+              const pScore = partnerRuleMatchScore(r, normQuery, matchedMerchantTerms);
+              if (pScore > 0) {
+                candidates.push({
+                  rule: r,
+                  type: 'keyword_match',
+                  reason: `Партнёр «${r.categoryName}»`,
+                  specificity: 3 + pScore,
+                });
+              }
+            }
+            continue;
+          }
+
+          // Standard category rules
+          if (targetCategoryIds.has(r.categoryId)) {
+            candidates.push({
+              rule: r,
+              type: 'exact_category',
+              reason: `Категория «${r.categoryName}»`,
+              specificity: 3,
+            });
+          } else if (r.mccCodes.some((code) => targetMccs.has(code))) {
+            candidates.push({
+              rule: r,
+              type: 'mcc_match',
+              reason: `По MCC (${r.categoryName})`,
+              specificity: 2,
+            });
           } else if (normQuery.length >= 2) {
-            const kwMatches = cardRules
-              .filter((r) => {
-                const hay = [r.categoryName, ...r.keywords, r.note ?? ''].map(normalizeText);
-                return hay.some((w) => w.includes(normQuery) || (w.length >= 3 && normQuery.includes(w)));
-              })
-              .sort((a, b) => b.ratePercent - a.ratePercent);
-
-            if (kwMatches.length > 0) {
-              bestRule = kwMatches[0];
-              matchType = 'keyword_match';
-              matchReason = `Совпадение: ${bestRule.categoryName}`;
+            const hay = [r.categoryName, ...r.keywords, r.note ?? ''].map(normalizeText);
+            if (hay.some((w) => w.includes(normQuery) || (w.length >= 3 && normQuery.includes(w)))) {
+              candidates.push({
+                rule: r,
+                type: 'keyword_match',
+                reason: `Совпадение: ${r.categoryName}`,
+                specificity: 1,
+              });
             }
           }
         }
 
-        if (!bestRule) {
+        if (candidates.length > 0) {
+          candidates.sort((a, b) => {
+            if (b.rule.ratePercent !== a.rule.ratePercent) {
+              return b.rule.ratePercent - a.rule.ratePercent;
+            }
+            return b.specificity - a.specificity;
+          });
+          bestRule = candidates[0].rule;
+          matchType = candidates[0].type;
+          matchReason = candidates[0].reason;
+        } else {
           const allRule = cardRules.find((r) => r.categoryId === 'all');
           if (allRule && allRule.ratePercent >= card.baseRatePercent) {
             bestRule = allRule;
@@ -339,7 +415,7 @@ export function rankCardsForPurchase(params: {
         (isLimitExhausted ? -100000 : 0) +
         primaryMetric * 1000 +
         weightedRate * 10 +
-        (matchType === 'exact_category' ? 3 : matchType === 'mcc_match' ? 2 : 0);
+        (bestRule && isPartnerRule(bestRule) ? 5 : matchType === 'exact_category' ? 3 : matchType === 'mcc_match' ? 2 : 0);
 
       return {
         card,
@@ -360,7 +436,6 @@ export function rankCardsForPurchase(params: {
     })
     .sort((a, b) => b.score - a.score);
 
-  // Explain if top card won over a higher-rate card because of remaining cap
   if (amountRub > 0 && recommendations.length >= 2 && !recommendations[0].isLimitExhausted) {
     const winner = recommendations[0];
     const cappedHigherRate = recommendations.find(
@@ -412,17 +487,19 @@ export function getQuickCheatSheet(
 
     const top = recommendations[0];
     if (!top) continue;
-    // Skip categories that only fall back to base rate unless it's 'all'
     if (catId !== 'all' && !top.matchedRule) continue;
+
+    const partner = top.matchedRule ? isPartnerRule(top.matchedRule) : false;
 
     items.push({
       categoryId: catId,
       categoryName: top.matchedRule?.categoryName ?? preset?.name ?? 'На все покупки',
-      icon: preset?.icon ?? '📌',
+      icon: partner ? '🤝' : preset?.icon ?? '📌',
       bestCard: top.card,
       ratePercent: top.effectiveRatePercent,
       paymentMethod: top.matchedRule?.paymentMethod ?? 'any',
       isExhausted: top.isLimitExhausted,
+      isPartner: partner,
     });
   }
 

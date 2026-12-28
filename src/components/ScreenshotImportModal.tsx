@@ -111,7 +111,9 @@ export const ScreenshotImportModal: React.FC<ScreenshotImportModalProps> = ({
           if (preset) {
             next.categoryName = preset.name;
             next.mccCodes = preset.mccCodes;
+            next.keywords = preset.aliases.slice(0, 4);
             next.matchedPreset = preset;
+            next.isPartner = false;
           }
         }
         return next;
@@ -134,8 +136,10 @@ export const ScreenshotImportModal: React.FC<ScreenshotImportModalProps> = ({
         categoryName: def.name,
         ratePercent: 5,
         mccCodes: def.mccCodes,
+        keywords: def.aliases.slice(0, 4),
         matchedPreset: def,
         paymentMethod: 'any',
+        isPartner: false,
         selected: true,
       },
     ]);
@@ -149,9 +153,15 @@ export const ScreenshotImportModal: React.FC<ScreenshotImportModalProps> = ({
       categoryName: c.categoryName,
       ratePercent: c.ratePercent,
       categoryLimitRub: null,
-      mccCodes: c.mccCodes,
-      keywords: c.matchedPreset ? c.matchedPreset.aliases.slice(0, 4) : [],
+      mccCodes: c.isPartner ? [] : c.mccCodes,
+      keywords:
+        c.keywords.length > 0
+          ? c.keywords
+          : c.matchedPreset
+          ? c.matchedPreset.aliases.slice(0, 4)
+          : [c.categoryName],
       paymentMethod: c.paymentMethod,
+      isPartner: c.isPartner,
       isPermanent: false,
     }));
     onImport(selectedCardId, rulesToSave, replaceTemporary);
@@ -375,7 +385,9 @@ export const ScreenshotImportModal: React.FC<ScreenshotImportModalProps> = ({
                             </option>
                           ))}
                           {!CATEGORY_PRESETS.some((p) => p.id === cand.categoryId) && (
-                            <option value="__custom__">📌 {cand.categoryName}</option>
+                            <option value="__custom__">
+                              {cand.isPartner ? '🤝' : '📌'} {cand.categoryName}
+                            </option>
                           )}
                         </select>
 
@@ -384,7 +396,7 @@ export const ScreenshotImportModal: React.FC<ScreenshotImportModalProps> = ({
                             className="input"
                             style={{ padding: '8px 20px 8px 6px', textAlign: 'right', fontSize: 13, fontWeight: 700 }}
                             type="number"
-                            step="0.5"
+                            step="any"
                             min="0.1"
                             max="100"
                             value={cand.ratePercent}
@@ -413,29 +425,43 @@ export const ScreenshotImportModal: React.FC<ScreenshotImportModalProps> = ({
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingLeft: 26, flexWrap: 'wrap' }}>
-                        <select
-                          className="input"
-                          style={{
-                            width: 'auto',
-                            maxWidth: '100%',
-                            padding: '4px 8px',
-                            fontSize: 11,
-                            color: 'var(--text-secondary)',
-                            borderRadius: 8,
-                          }}
-                          value={cand.paymentMethod}
-                          onChange={(e) =>
-                            updateCandidate(cand.id, {
-                              paymentMethod: e.target.value as PaymentMethodRule,
-                            })
-                          }
-                        >
-                          <option value="any">Оплата: любая</option>
-                          <option value="card_nfc">Только карта/NFC (не СБП)</option>
-                          <option value="bank_app">В приложении банка</option>
-                          <option value="qr_sbp">QR / СБП</option>
-                        </select>
-                        {cand.mccCodes.length > 0 && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <select
+                            className="input"
+                            style={{
+                              width: 'auto',
+                              maxWidth: '100%',
+                              padding: '4px 8px',
+                              fontSize: 11,
+                              color: 'var(--text-secondary)',
+                              borderRadius: 8,
+                            }}
+                            value={cand.paymentMethod}
+                            onChange={(e) =>
+                              updateCandidate(cand.id, {
+                                paymentMethod: e.target.value as PaymentMethodRule,
+                              })
+                            }
+                          >
+                            <option value="any">Оплата: любая</option>
+                            <option value="card_nfc">Только карта/NFC (не СБП)</option>
+                            <option value="bank_app">В приложении банка</option>
+                            <option value="qr_sbp">QR / СБП</option>
+                          </select>
+
+                          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, color: cand.isPartner ? 'var(--badge-emerald-text)' : 'var(--text-muted)', cursor: 'pointer' }}>
+                            <input
+                              type="checkbox"
+                              checked={cand.isPartner}
+                              onChange={(e) =>
+                                updateCandidate(cand.id, { isPartner: e.target.checked })
+                              }
+                            />
+                            🤝 Партнёр
+                          </label>
+                        </div>
+
+                        {!cand.isPartner && cand.mccCodes.length > 0 && (
                           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                             MCC: {cand.mccCodes.slice(0, 3).join(', ')}
                           </span>
